@@ -54,11 +54,11 @@ fn build_config(image: const u8[:], options: const u8[:], budget: i64, out: u8[>
 // ---- Mirantis/cri-dockerd naming & docker/docker Engine API container create ----
 
 struct CriDockerName {
-    cname: u8[..64] = "",
-    pod: u8[..64] = "",
-    ns: u8[..64] = "",
-    uid: u8[..64] = "",
-    attempt: i64 = 0,
+    cname:   u8[..64] = "",
+    pod:     u8[..64] = "",
+    ns:      u8[..64] = "",
+    uid:     u8[..64] = "",
+    attempt: i64      = 0,
 }
 
 fn cri_part_ok(s: const u8[:]) -> bool {
