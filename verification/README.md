@@ -1,19 +1,19 @@
 # 有限域契约验证
 
-- 实现提交 `c43fd695e0d807ae72016c7c83105aad2fa98c47`，工具 `k v0.4.1-65-gaa152f5 (runtime ad0b647c1a57)`
-- [端到端程序](../tests/e2e.k) 通过。验证范围为从镜像 config 和覆盖参数生成 OCI process 的 args、env、cwd 三个字段。command 与 args 分别替换 Entrypoint 与 Cmd，显式空数组或 null 清除对应段。环境同名项后者覆盖并保留位置，工作目录须为绝对路径。禁止 NUL，不进行 shell 展开。仅生成进程片段，不处理权限、挂载或启动实例。
-- [独立判据及枚举](model.k) 生成 216 个观察值，期望为真的有 32 个，为假的有 184 个。
-- 输入边界为四种命令、三种参数、三种环境、两种目录和三档字节预算，按独立预期字符串检查序列化和失败输出保留。另测空值、重复键、多等号、引号、类型错误和交错重放。
-- 契约文件 SHA-256 为 `088ae8b09be322491f4afcd0070081c9ddeb5263f27e2b4c6305ac2a7cde2568`。
+- 实现提交 `56d411cc9370ce64697576c1f807111cd9fd8f96`，工具 `k v0.4.1-65-gaa152f5 (runtime ad0b647c1a57)`
+- [端到端程序](../tests/e2e.k) 通过。验证范围为合并镜像默认配置与运行时覆写生成 OCI 进程参数，并新增面向 Mirantis/cri-dockerd 的 k8s_* 容器命名往返编解码及面向 docker/docker Engine API 的容器创建 JSON 渲染与端口/环境校验。
+- [独立判据及枚举](model.k) 生成 280 个观察值，期望为真的有 34 个，为假的有 246 个。
+- 输入边界为保留原 216 项 OCI 运行参数合并判据，新增 32 项 cri-dockerd 命名编解码判据及 32 项 Docker 容器创建 JSON 判据，共 280 项。
+- 契约文件 SHA-256 为 `310305d9055b5afff5ff023ffedcd0c52687157242df8c8a57356a1ca32ad0d2`。
 
 ## 结果
 
 ```text
-states: 431 generated, 216 distinct, 0 left on queue, depth 2
-actions (times enabled): Done=215 Evaluate=215
+states: 559 generated, 280 distinct, 0 left on queue, depth 2
+actions (times enabled): Done=279 Evaluate=279
 VERDICT: PASS
-states: 433 generated, 217 distinct, 0 left on queue, depth 2
-actions (times enabled): Done=216 Evaluate=216
+states: 561 generated, 281 distinct, 0 left on queue, depth 2
+actions (times enabled): Done=280 Evaluate=280
 VERDICT: PASS
 ```
 
@@ -21,7 +21,7 @@ TLC 穷举前 N−1 和全部 N 个观察值。每个编号由 K 测试程序的
 
 ## 反例
 
-在临时副本把 `buf.len > budget` 改为 `buf.len >= budget` 后，第 1 号观察值出现反例。预期 1，实际 0，后置条件 0。模型中反转 Observed 判断也触发 ContractHolds 违规。原始源码未被更改。
+在临时副本把 `    if port_host < 1 || port_host > 65535 || port_ctr < 1 || port_ctr > 65535 { return false; }` 改为 `    if false && (port_host < 1 || port_host > 65535 || port_ctr < 1 || port_ctr > 65535) { return false; }` 后，第 273 号观察值出现反例。预期 0，实际 1，后置条件 1。模型中反转 Observed 判断也触发 ContractHolds 违规。原始源码未被更改。
 
 ## 复核
 
