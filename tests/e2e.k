@@ -18,5 +18,17 @@ fn main() {
     assert(container_config::build_config(image, "{\"args\":[1]}", 1024, out) == 2 && out[..] == trim(expected));
     assert(container_config::build_config(image, "{\"workingDir\":\"/../x\"}", 1024, out) == 4);
     assert(container_config::build_config(image, "{\"args\":[\"\\u0000\"]}", 1024, out) == 2);
+
+    // cri-dockerd naming & Docker Engine API container create JSON
+    var dname = str("");
+    assert(container_config::cridocker_name_format("app", "web-0", "default", "uid-1", 2, dname));
+    assert(dname[..] == "k8s_app_web-0_default_uid-1_2");
+    var parsed = container_config::CriDockerName { .. };
+    assert(container_config::cridocker_name_parse(dname[..], parsed) && parsed.cname[..] == "app" && parsed.attempt == 2);
+    assert(!container_config::cridocker_name_format("bad_c", "web-0", "default", "uid-1", 0, dname));
+    var djson = str("");
+    assert(container_config::docker_container_create_json("rancher/mirrored-pause:3.6", "/pause", "K3S=1", 8080, 80, djson));
+    assert(find(djson[..], "\"80/tcp\":[{\"HostPort\":\"8080\"}]") >= 0);
+    assert(!container_config::docker_container_create_json("rancher/mirrored-pause:3.6", "/pause", "K3S=1", 0, 80, djson));
     print("E2E OK");
 }
